@@ -1,3 +1,4 @@
+import Footer from "./composants/footer";
 import NavBar from "./composants/navbar";
 import "./globals.css";
 
@@ -15,6 +16,7 @@ export default function RootLayout({
       <body>
         <NavBar />
         {children}
+        <Footer />
       </body>
     </html>
   );

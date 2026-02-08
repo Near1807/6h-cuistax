@@ -14,6 +14,7 @@ export const UserTable = pgTable("UserTable", {
   first_name: varchar({ length: 256 }).notNull(),
   phone: varchar({ length: 256 }).notNull(),
   email: varchar({ length: 256 }).notNull(),
+  password: varchar({ length: 256 }).notNull(),
 });
 
 export const ActivityTable = pgTable("ActivityTable", {

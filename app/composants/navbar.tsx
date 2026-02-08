@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+
 type NavLinkProps = {
   href: string;
   children: React.ReactNode;
@@ -8,8 +9,11 @@ type NavLinkProps = {
 
 export function NavLink(props: NavLinkProps) {
   return (
-    <li className="bg-black text-blue-50">
-      <a className={`${props.className}`} href={props.href}>
+    <li>
+      <a
+        className={`text-white hover:text-gray-300 transition-colors duration-200 ${props.className}`}
+        href={props.href}
+      >
         {props.children}
       </a>
     </li>
@@ -18,10 +22,10 @@ export function NavLink(props: NavLinkProps) {
 
 export default function NavBar() {
   return (
-    <nav className="bg-black">
-      <div className="flex flex-row p-4 justify-between px-10">
-        <ul className="flex flex-row space-x-10 grid-cols-1">
-          <NavLink href="/">Home</NavLink>
+    <nav className="bg-gray-900 shadow-md">
+      <div className="flex flex-row p-4 justify-between px-6 md:px-10">
+        <ul className="flex flex-row space-x-6 md:space-x-10">
+          <NavLink href="/">Accueil</NavLink>
         </ul>
       </div>
     </nav>

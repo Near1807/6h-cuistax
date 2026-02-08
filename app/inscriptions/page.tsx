@@ -6,7 +6,7 @@ import { notInArray, eq, count } from "drizzle-orm";
 import {
   DeleteAssignment,
   GetFreeTimeSlot,
-  PhoneUser,
+  passwordUser,
   submitSelectedSlots,
 } from "../composants/db";
 import { db } from "@/db";
@@ -16,43 +16,59 @@ import {
   TimeTable,
   UserTable,
 } from "@/db/schema";
+import { Alert } from "../composants/alert";
 
 export default async function Inscription({
   searchParams,
 }: {
-  searchParams?: { phone?: string };
+  searchParams?: { password?: string };
 }) {
   const param = await searchParams;
-  const phoneParam = (param?.phone ?? "").trim();
-  const user = await PhoneUser(phoneParam);
+  const passwordParam = param?.password ?? "";
+  const user = await passwordUser(passwordParam);
   if (!user || user.length === 0) {
     return (
-      <div>
+      <div className="min-h-screen p-4 md:p-8 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+        <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-6 text-center">
+          Mes inscriptions
+        </h2>
+        <p className="text-gray-600 text-center mb-8 text-sm md:text-base">
+          Entrez votre mot de passe pour consulter vos créneaux
+        </p>
+
         <form
           method="GET"
-          className="flex flex-col sm:flex-row items-center gap-4 bg-gray-50 p-4 rounded-xl shadow-md"
+          className="flex flex-col sm:flex-row items-center gap-4 p-6 bg-white rounded-2xl shadow-lg w-full max-w-2xl mx-auto mb-8 border border-gray-200"
         >
           <label htmlFor="phone" className="sr-only">
-            Phone
+            Mot de Passe
           </label>
           <input
-            id="phone"
-            name="phone"
-            type="text"
-            placeholder="Enter phone number"
-            defaultValue={phoneParam}
+            id="password"
+            name="password"
+            placeholder="Mot de passe"
+            defaultValue={passwordParam}
             required
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-md bg-white text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
+            className="flex-1 w-full sm:w-auto px-4 py-3 border-2 border-gray-300 rounded-xl bg-white text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-base"
           />
 
           <button
             type="submit"
-            className="w-full sm:w-auto px-6 py-2 bg-blue-600 text-white rounded-md font-semibold hover:bg-blue-500 transition-colors duration-200"
+            className="w-full sm:w-auto px-8 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-600 hover:to-indigo-700 transition-all duration-200 shadow-md hover:shadow-lg"
           >
-            Search
+            Rechercher
           </button>
         </form>
-        <div>No user found for this phone number</div>
+
+        <div className="text-center p-12 text-gray-500 text-lg bg-white rounded-2xl shadow-md max-w-2xl mx-auto">
+          <div className="text-6xl mb-4">🔍</div>
+          <p className="font-semibold text-xl text-gray-700 mb-2">
+            Aucune inscription trouvée
+          </p>
+          <p className="text-sm text-gray-500">
+            Aucun utilisateur n'est enregistré avec ce numéro de Mot de Passe.
+          </p>
+        </div>
       </div>
     );
   }
@@ -72,77 +88,106 @@ export default async function Inscription({
     .leftJoin(ActivityTable, eq(ActivityTable.activity_id, TimeTable.activity))
     .where(eq(AssignementTable.user_assigned, user_id));
   return (
-    <div className="w-full max-w-lg mx-auto p-4">
+    <div className="min-h-screen p-4 md:p-8 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+      <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-6 text-center">
+        Mes inscriptions
+      </h2>
+      <p className="text-gray-600 text-center mb-8 text-sm md:text-base">
+        Entrez votre mot de passe pour consulter vos créneaux
+      </p>
+
       <form
         method="GET"
-        className="flex flex-col sm:flex-row items-center gap-4 bg-gray-50 p-4 rounded-xl shadow-md"
+        className="flex flex-col sm:flex-row items-center gap-4 p-6 bg-white rounded-2xl shadow-lg w-full max-w-2xl mx-auto mb-8 border border-gray-200"
       >
         <label htmlFor="phone" className="sr-only">
-          Phone
+          Mot de Passe
         </label>
         <input
-          id="phone"
-          name="phone"
-          type="text"
-          placeholder="Enter phone number"
-          defaultValue={phoneParam}
+          id="password"
+          name="password"
+          placeholder="Mot de passe"
+          defaultValue={passwordParam}
           required
-          className="flex-1 px-4 py-2 border border-gray-300 rounded-md bg-white text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
+          className="flex-1 w-full sm:w-auto px-4 py-3 border-2 border-gray-300 rounded-xl bg-white text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-base"
         />
 
         <button
           type="submit"
-          className="w-full sm:w-auto px-6 py-2 bg-blue-600 text-white rounded-md font-semibold hover:bg-blue-500 transition-colors duration-200"
+          className="w-full sm:w-auto px-8 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-600 hover:to-indigo-700 transition-all duration-200 shadow-md hover:shadow-lg"
         >
-          Search
+          Rechercher
         </button>
       </form>
-      {inscriptions.map((elem) => (
-        <label
-          key={elem.time_id}
-          className="w-full rounded-lg bg-white shadow-sm hover:shadow-md border border-gray-200 grid grid-cols-4 items-center p-4 gap-2 cursor-pointer transition-all duration-200"
-        >
-          {/* Description */}
-          <div className="col-span-2 flex items-center justify-start text-gray-800 font-medium">
-            {elem.activity_description}
-          </div>
 
-          {/* Heure */}
-          <div className="col-span-1 flex items-center justify-center text-gray-600 font-semibold">
-            {elem.heure}
-          </div>
-
-          {/* Delete button */}
-          <div className="col-span-1 flex items-center justify-center">
-            <form action={DeleteAssignment}>
-              <input
-                name="user"
-                type="number"
-                hidden
-                defaultValue={elem.user_assigned ?? 0}
-              />
-              <input
-                name="timeslot"
-                type="number"
-                hidden
-                defaultValue={elem.time_id ?? 0}
-              />
-              <input
-                name="phone"
-                type="text"
-                hidden
-                defaultValue={phoneParam ?? 0}
-              />
-              <button
-                type="submit"
-                className="px-3 py-1 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors duration-150"
+      <div className="max-w-4xl mx-auto">
+        <p className="text-gray-600 text-center mb-6 text-sm md:text-base">
+          Vos créneaux réservés ({inscriptions.length})
+        </p>
+        <Alert param={param}></Alert>
+        <div className="space-y-3">
+          {inscriptions
+            .sort((a, b) => {
+              const nameCompare = (a.activity_description ?? "").localeCompare(
+                b.activity_description ?? "",
+              );
+              if (nameCompare !== 0) return nameCompare;
+              return (a.heure ?? "").localeCompare(b.heure ?? "");
+            })
+            .map((elem, index) => (
+              <div
+                key={index}
+                className="w-full rounded-xl bg-white hover:bg-red-50 border-2 border-gray-200 hover:border-red-300 grid grid-cols-12 gap-3 p-4 transition-all duration-200 shadow-sm hover:shadow-md"
               >
-                Delete
-              </button>
-            </form>
-          </div>
-        </label>
-      ))}
+                {/* Description */}
+                <div className="col-span-6 md:col-span-7 flex items-center justify-start pl-2">
+                  <span className="font-semibold text-gray-800 text-sm md:text-base">
+                    {elem.activity_description}
+                  </span>
+                </div>
+
+                {/* Heure */}
+                <div className="col-span-4 md:col-span-3 flex items-center justify-center">
+                  <span className="text-gray-700 font-medium text-sm md:text-base bg-gray-100 px-3 py-1 rounded-lg">
+                    {elem.heure}
+                  </span>
+                </div>
+
+                {/* Delete button */}
+                <div className="col-span-2 flex items-center justify-center">
+                  <form action={DeleteAssignment}>
+                    <input
+                      name="user"
+                      type="number"
+                      hidden
+                      defaultValue={elem.user_assigned ?? 0}
+                    />
+                    <input
+                      name="timeslot"
+                      type="number"
+                      hidden
+                      defaultValue={elem.time_id ?? 0}
+                    />
+                    <input
+                      id="password"
+                      name="password"
+                      hidden
+                      value={passwordParam}
+                      placeholder="Mot de passe"
+                    />
+                    <button
+                      type="submit"
+                      className="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-all duration-200 shadow-sm hover:shadow-md"
+                      title="Supprimer ce créneau"
+                    >
+                      Supprimer
+                    </button>
+                  </form>
+                </div>
+              </div>
+            ))}
+        </div>
+      </div>
     </div>
   );
 }
